@@ -1,0 +1,57 @@
+name: frontend1
+description: "A new Flutter project."
+publish_to: 'none' 
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=2.18.0 <3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.4.0
+  cupertino_icons: ^1.0.8
+  video_player: ^2.9.0
+  flutter_native_splash: ^2.4.6
+  google_fonts: ^6.2.1   
+  cached_network_image: ^3.4.1
+  cloudinary_public: ^0.23.1
+  image_picker: ^1.2.0
+  firebase_core: ^2.20.0
+  firebase_auth: ^4.6.0
+  video_thumbnail: ^0.5.1
+  cloud_firestore: ^4.17.5
+  file_picker: ^10.3.3
+  flutter_cache_manager: ^3.4.1
+  camera: ^0.10.0
+  web_socket_channel: ^2.3.0
+  image: ^4.0.17
+  permission_handler: ^12.0.1
+  flutter_tts: ^4.0.2
+  path_provider: ^2.1.5
+
+  path: ^1.8.3
+  shared_preferences: ^2.2.2
+  url_launcher: ^6.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+
+flutter:
+  uses-material-design: true
+  assets:
+    - lib/assets/images/
+    - lib/assets/images/onboarding_image.png
+    
+flutter_native_splash:
+  color: "#ffffff"
+  android: true
+  ios: true
+  fullscreen: true
+  image: lib/assets/images/splash-screen-background.png
+
+
