@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
+import 'package:video_player/video_player.dart';
 
 // ignore: constant_identifier_names
-const String BACKEND_URL = "http://10.10.10.8:8000/translator/predict/";
+const String BACKEND_URL = "http://10.0.7.87:8000/translator/predict/";
 
 class UploadTranslatorPage extends StatefulWidget {
   const UploadTranslatorPage({super.key});
@@ -20,6 +21,7 @@ class _UploadTranslatorPageState extends State<UploadTranslatorPage> {
   File? _videoFile;
   bool _uploading = false;
   Map<String, dynamic>? topResult;
+  VideoPlayerController? _videoController;
 
   String _getShortFileName() {
     if (_videoFile == null) return "Pick video";
@@ -34,10 +36,35 @@ class _UploadTranslatorPageState extends State<UploadTranslatorPage> {
     FilePickerResult? r =
         await FilePicker.platform.pickFiles(type: FileType.video);
     if (r != null && r.files.single.path != null) {
+      // Dispose previous controller if exists
+      await _videoController?.dispose();
+      
       setState(() {
         _videoFile = File(r.files.single.path!);
         topResult = null;
       });
+      
+      // Initialize and play video
+      _initializeAndPlayVideo();
+    }
+  }
+
+  Future<void> _initializeAndPlayVideo() async {
+    if (_videoFile == null) return;
+    
+    final controller = VideoPlayerController.file(_videoFile!);
+    
+    try {
+      await controller.initialize();
+      setState(() {
+        _videoController = controller;
+      });
+      
+      // Auto-play and loop
+      controller.setLooping(true);
+      controller.play();
+    } catch (e) {
+      debugPrint("Error initializing video: $e");
     }
   }
 
@@ -57,15 +84,22 @@ class _UploadTranslatorPageState extends State<UploadTranslatorPage> {
         setState(() {
           topResult = jsonResp['top'];
         });
+        // Stop video when prediction is displayed
+        _videoController?.setLooping(false);
+        _videoController?.pause();
       } else {
         setState(() {
           topResult = {'label': 'Error', 'prob': 0};
         });
+        _videoController?.setLooping(false);
+        _videoController?.pause();
       }
     } catch (e) {
       setState(() {
         topResult = {'label': 'Error', 'prob': 0.0};
       });
+      _videoController?.setLooping(false);
+      _videoController?.pause();
     } finally {
       setState(() => _uploading = false);
     }
@@ -98,6 +132,41 @@ class _UploadTranslatorPageState extends State<UploadTranslatorPage> {
         ),
       ],
     );
+  }
+
+  Widget _buildVideoPlayer() {
+    if (_videoController == null || !_videoController!.value.isInitialized) {
+      return SizedBox.shrink();
+    }
+
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 20),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: AspectRatio(
+        aspectRatio: _videoController!.value.aspectRatio,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            VideoPlayer(_videoController!),
+            if (!_videoController!.value.isPlaying)
+              Icon(
+                Icons.play_arrow,
+                color: Colors.white,
+                size: 50,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _videoController?.dispose();
+    super.dispose();
   }
 
   @override
@@ -141,6 +210,9 @@ class _UploadTranslatorPageState extends State<UploadTranslatorPage> {
                 ],
               ),
               SizedBox(height: 30),
+              // Display video player if video is selected
+              if (_videoFile != null && topResult == null)
+                _buildVideoPlayer(),
               if (_uploading)
                 CircularProgressIndicator()
               else

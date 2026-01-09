@@ -115,6 +115,7 @@ class _CameraViewState extends State<CameraView> {
   bool _isRecording = false;
   int _framesSent = 0;
   String _predictionText = "";
+  bool _isProcessing = false; // Track if we're waiting for backend response
   int _framesCollected = 0; // Frames collected in backend buffer
   int _framesNeeded = 40; // Frames needed before first prediction
 
@@ -151,8 +152,16 @@ class _CameraViewState extends State<CameraView> {
         }
         // Handle prediction result
         else if (pred["type"] == "prediction") {
-          _predictionText = pred["prediction"]?.toString() ?? "";
+          _isProcessing = false; // Clear processing state when result arrives
           _framesCollected = 40; // Buffer full after prediction
+          
+          // Check confidence threshold
+          final confidence = pred["confidence"] as num? ?? 0;
+          if (confidence < 0.6) {
+            _predictionText = "Not Recognize";
+          } else {
+            _predictionText = pred["prediction"]?.toString() ?? "";
+          }
         }
       });
     };
@@ -212,6 +221,10 @@ class _CameraViewState extends State<CameraView> {
           // Batch mode: stop at 40 frames
           if (_framesSent >= 40) {
             debugPrint("✅ Reached 40 frames - stopping capture");
+            setState(() {
+              _predictionText = "Processing";
+              _isProcessing = true;
+            });
             _stopRecordingAuto();
           }
         }
