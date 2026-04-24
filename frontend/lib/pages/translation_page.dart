@@ -55,7 +55,7 @@ class _TranslationPageState extends State<TranslationPage> {
   @override
   void initState() {
     super.initState();
-    socketService = SocketService('ws://10.0.7.87:8000/ws/frames/');
+    socketService = SocketService('ws://10.10.11.210:8000/ws/frames/');
   }
 
   @override

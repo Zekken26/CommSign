@@ -8,7 +8,7 @@ import 'package:path/path.dart' as path;
 import 'package:video_player/video_player.dart';
 
 // ignore: constant_identifier_names
-const String BACKEND_URL = "http://10.0.7.87:8000/translator/predict/";
+const String BACKEND_URL = "http://10.10.11.210:8000/translator/predict/";
 
 class UploadTranslatorPage extends StatefulWidget {
   const UploadTranslatorPage({super.key});
